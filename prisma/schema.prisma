@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum AssetClass {
+  CRYPTO
+  STOCK
+  GOLD
+}
+
+enum TradeType {
+  SPOT
+  OPTION
+}
+
+enum Side {
+  BUY
+  SELL
+}
+
+enum OptionRight {
+  CALL
+  PUT
+}
+
+model Trade {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  executedAt  DateTime
+
+  assetClass  AssetClass
+  tradeType   TradeType
+  symbol      String
+  side        Side
+  quantity    Decimal
+  price       Decimal
+  stopLoss    Decimal?
+  takeProfit  Decimal?
+  fees        Decimal   @default(0)
+  currency    String    @default("USD")
+
+  notes       String?   
+  source      String?   
+
+  optionRight OptionRight?
+  strike      Decimal?
+  expiry      DateTime?
+  premium     Decimal?
+  multiplier  Decimal?  @default(100)
+
+  @@index([executedAt])
+  @@index([symbol])
+  @@index([tradeType])
+}
